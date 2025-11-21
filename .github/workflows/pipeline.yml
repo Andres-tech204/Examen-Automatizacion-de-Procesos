@@ -34,3 +34,39 @@ jobs:
       with:
         name: reportes-junit
         path: target/surefire-reports/
+  
+
+  deploy-simulado:
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    
+    if: github.ref == 'refs/heads/main'
+
+    steps: 
+    - name: Checkout del codigo
+      uses: actions/checkout@v4
+
+    - name: Desplegar a Produccion
+      run: |
+        echo "Iniciando proceso de despliegue..."
+        echo "Copiando archivos .jar al servidor..."
+        # sleep 2 simulamos que toma tiempo 
+        sleep 2 
+        echo "¡Aplicacion desplegada exitosamente!"
+
+    - name: Verificar Salud del Sistema
+      id: smoke_test
+      run: |
+        echo "Haciendo ping al servidor..."
+        # Aqui simularemos que todo esta bien.
+        # En caso de que quisieramos simular un error para probar el rollback, pondriamos 'exit 1'
+        echo "Estado: 200 OK. El sistema responde."
+
+    - name: INICIANDO rollback
+      if: failure()
+      run: |
+        echo "¡ALERTA CRITICA! El despliegue fallo o el sitio no responde."
+        echo "Revirtiendo a la version anterior (v-1)..."
+        sleep 2
+        echo "Restaurando base de datos..."
+        echo "Rollback completado. El servicio se ha restaurado."
