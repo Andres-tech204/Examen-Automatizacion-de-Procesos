@@ -1,0 +1,36 @@
+name: Pipeline de CI - Examen
+
+on:
+  push:
+    branches: [ "main", "develop", "feature/**" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - name: Checkout del código
+      uses: actions/checkout@v4
+
+    - name: Configurar Java
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
+        cache: 'maven'
+
+    - name: Compilar Proyecto (Build)
+      run: mvn clean compile
+
+    - name: Ejecutar Pruebas Automatizadas
+      run: mvn test
+
+    - name: Publicar Reporte de Pruebas
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: reportes-junit
+        path: target/surefire-reports/
